@@ -1,4 +1,5 @@
 # opencode-learner
+[![License](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](http://www.gnu.org/licenses/gpl-3.0)   
 
 Reads the local OpenCode session database — both the v1 and v2 schema generations — and turns your own history into two things: an honest per-role model board (with provider incidents filtered out) and human-readable lessons on how to drive the agents better, including the exact AGENTS.md edits to adopt.
 

@@ -486,8 +486,6 @@ L.push(
   `Generated ${new Date().toISOString()} · mode: ${SMOKE ? "SMOKE (partial data, first 5000 rows per scan)" : "FULL"} · database \`${DB_PATH}\` (${gb(statSync(DB_PATH).size)}, read-only)`,
 );
 L.push("");
-L.push(`> Private: contains session titles and model usage from your own history. Do not publish this file or the reports directory.`);
-L.push("");
 L.push(`## 1. Data coverage`);
 L.push("");
 L.push(

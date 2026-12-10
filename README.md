@@ -1,0 +1,34 @@
+# opencode-learner
+
+Reads the local OpenCode session database — both the v1 and v2 schema generations — and turns your own history into two things: an honest per-role model board (with provider incidents filtered out) and human-readable lessons on how to drive the agents better, including the exact AGENTS.md edits to adopt.
+
+## What it does
+
+`opencode-learner/probe.ts` opens the OpenCode database read-only and computes, per agent role and model: correction and complaint rates, error classes (provider incidents separated from model failures and user aborts), mid-session model switches (deliberate vs automated), tool-failure taxonomies, thrash (same tool failing twice in a row), and outcome coverage. The lessons report distills those numbers into recommendations — which model for which role, how to brief agents, what to change in configuration — each backed by evidence from the mined sessions.
+
+Both schema generations live in one database: v1 tables (`session`/`message`/`part`) and v2 tables (`session_v2`/`session_message`/`session_part`). Session ids join across generations, but the v2 projection is lossy, so readers must take v1 rows for 1.x sessions and v2 rows for 2.x sessions. Recorded history starts 2026-08-11.
+
+## Setup
+
+Requires [bun](https://bun.sh) (any recent 1.x). No other dependencies — the probe uses `bun:sqlite`.
+
+The database is expected at `~/.local/share/opencode/opencode.db` (the default OpenCode location; on this machine it symlinks to external storage). Override with the `OPENCODE_DB` environment variable if needed.
+
+## Usage
+
+```
+bun opencode-learner/probe.ts               # full scan → reports/p0-<date>.md
+bun opencode-learner/probe.ts out.md --smoke # quick partial run (first 5000 rows per scan)
+```
+
+A full run over a 13 GB database takes roughly 10–15 minutes; the smoke mode finishes in seconds and is enough to sanity-check changes to the script. Every access is read-only (`readonly: true`, URI `mode=ro`) — the probe never writes to the OpenCode database, never runs VACUUM or checkpoints, and stores no transcript copies.
+
+Reports land in `reports/` (local-only, git-ignored). The metrics report is generated; the lessons report is hand-curated from it. Report style rules: readable prose for the owner, no provenance or process meta, at most two tables, a dedicated section with the exact proposed AGENTS.md edits, and cost kept as background evidence rather than its own section.
+
+## Conventions
+
+The reports contain session titles, ids, and short fragments from your own history — treat this repository as private and do not publish it as-is.
+
+The skill is deployed as a real copy (not a link) at `~/.config/opencode/skills/opencode-learner/`; after editing anything under `opencode-learner/`, copy it over: `cp -r opencode-learner/. ~/.config/opencode/skills/opencode-learner/`.
+
+Metric definitions, report style rules, and data facts live in the skill itself (`opencode-learner/SKILL.md`), so the deployed copy carries everything it needs. Everything is committed locally; nothing leaves the machine.
